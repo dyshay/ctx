@@ -14,8 +14,13 @@ ctx indexes those logs into SQLite on your machine, then gives current and futur
 ## Install and set up ctx
 
 ```bash
-curl -fsSL https://ctx.rs/install | sh
+curl -fsSL https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.sh | sh
 ```
+
+This downloads the latest signed-by-checksum binary from this repository's
+[GitHub Releases](https://github.com/dyshay/ctx/releases), verifies it, and runs
+`ctx setup`. ctx itself makes no network requests — the install step is the only
+one.
 
 Optional but recommended for agent sessions:
 

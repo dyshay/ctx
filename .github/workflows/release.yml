@@ -1,0 +1,124 @@
+name: release
+
+# Builds the public ctx CLI binaries and publishes them to a GitHub Release
+# on this repository. Trigger by pushing a version tag (e.g. `v0.1.0`) or by
+# running the workflow manually from the Actions tab.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create/publish (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: build ${{ matrix.platform }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - linux-x64
+          - macos-arm64
+          - macos-x64
+          - windows-x64
+          - freebsd-x64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ matrix.platform }}-${{ hashFiles('Cargo.lock') }}
+
+      - name: Install cross toolchain deps
+        run: |
+          if [ "${{ matrix.platform }}" = "windows-x64" ]; then
+            sudo apt-get update
+            sudo apt-get install -y gcc-mingw-w64-x86-64
+          fi
+
+      - name: Build ${{ matrix.platform }}
+        run: scripts/build-public-cli-artifact.sh "${{ matrix.platform }}"
+
+      - name: Normalize asset names
+        run: |
+          set -euo pipefail
+          out="target/public-cli-artifacts"
+          case "${{ matrix.platform }}" in
+            linux-x64)
+              mv "$out/ctx" "$out/ctx-linux-x64"
+              mv "$out/ctx.sha256" "$out/ctx-linux-x64.sha256"
+              ;;
+            windows-x64)
+              mv "$out/ctx.exe" "$out/ctx-windows-x64.exe"
+              mv "$out/ctx.exe.sha256" "$out/ctx-windows-x64.exe.sha256"
+              ;;
+          esac
+          # Keep only the binary and its checksum in the release payload.
+          rm -f "$out"/*.version
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ctx-${{ matrix.platform }}
+          path: |
+            target/public-cli-artifacts/ctx-*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Resolve release tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: List assets
+        run: ls -l dist
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$TAG" \
+              --generate-notes
+          fi

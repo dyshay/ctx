@@ -6,11 +6,13 @@ it repeats work.
 ## 1. Install The CLI
 
 ```bash
-curl -fsSL https://ctx.rs/install | sh
+curl -fsSL https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.sh | sh
 ```
 
-The Unix installer requires `curl` and OpenSSL to verify signed release
-metadata. On Windows, use `irm https://ctx.rs/install.ps1 | iex`.
+The Unix installer requires `curl` and verifies the binary downloaded from this
+repository's [GitHub Releases](https://github.com/dyshay/ctx/releases) against
+its published checksum. On Windows, use
+`irm https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.ps1 | iex`.
 
 The install script installs `ctx` and runs `ctx setup` so discovered local
 history is indexed before it exits. Use `sh -s -- --no-setup` on Unix, or set
@@ -39,10 +41,9 @@ ctx --data-root /tmp/ctx-demo setup
 CTX_DATA_ROOT=/tmp/ctx-demo ctx status
 ```
 
-Setup does not write to source repositories, call model APIs, or require API
-keys. Official installer-managed binaries can run a signed background
-auto-upgrade check after later successful non-JSON commands; that updater does
-not collect provider history.
+Setup does not write to source repositories, call model APIs, require API keys,
+or send any usage data. ctx makes no network requests; new versions are
+installed out of band by re-running the install script.
 
 ## 3. See Available Sources
 
@@ -125,21 +126,14 @@ supported machine-readable retrieval API for scripts and exact field
 extraction. It contains cited snippets and source metadata, but it is retrieved
 source material rather than generated analysis.
 
-## 7. Built-In Docs And Upgrades
+## 7. Built-In Docs
 
 ```bash
 ctx docs search "file path"
 ctx docs show cli-reference
 ctx docs man --print ctx
-ctx upgrade status
-ctx upgrade check
 ```
 
 `ctx docs` reads embedded public docs from the installed binary. Agents should
 prefer `ctx docs search` and `ctx docs show` over man pages; man pages are
 available for human shell use.
-
-`ctx upgrade` works for official installer-managed binaries. Source builds,
-`cargo install`, package-manager installs, and copied binaries are treated as
-unmanaged and will not self-upgrade. Use `ctx upgrade disable` or
-`CTX_UPGRADE_OFF=1` to disable managed background auto-upgrade.

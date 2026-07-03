@@ -22,7 +22,7 @@ Use this skill in two modes:
   installing tools is appropriate for the task, install it with:
 
   ```bash
-  curl -fsSL https://ctx.rs/install | sh
+  curl -fsSL https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.sh | sh
   ```
 
 - First setup can take time while ctx indexes past sessions. If needed, keep it

@@ -12,11 +12,12 @@ ctx status
 If ctx is not installed:
 
 ```bash
-curl -fsSL https://ctx.rs/install | sh
+curl -fsSL https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.sh | sh
 ```
 
-The Unix installer requires `curl` and OpenSSL to verify signed release
-metadata. On Windows, use `irm https://ctx.rs/install.ps1 | iex`.
+The Unix installer requires `curl` and verifies the downloaded binary against
+its published checksum. On Windows, use
+`irm https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.ps1 | iex`.
 
 ## 2. Set Up And Index
 
@@ -106,17 +107,14 @@ Use citations from `ctx search` or `ctx show` when the retrieved material
 affects an answer or implementation. Add `--json` only when a script or `jq`
 needs exact fields.
 
-## 6. Local Help And Upgrade Status
+## 6. Local Help
 
 ```bash
-ctx docs search "upgrade"
+ctx docs search "file path"
 ctx docs show search
-ctx upgrade status
 ```
 
-`ctx docs` is embedded in the binary for humans and agents. `ctx upgrade status`
-shows whether the current binary is managed by the official installer, eligible
-for signed self-upgrades, and shadowed by another `ctx` binary on `PATH`.
+`ctx docs` is embedded in the binary for humans and agents.
 
 ## Failure Paths
 
@@ -129,6 +127,3 @@ for signed self-upgrades, and shadowed by another `ctx` binary on `PATH`.
   widen the query or remove filters.
 - Citation source missing: ctx can still return indexed text, but the raw
   provider file is unavailable at the stored path.
-- Upgrade says unmanaged install: reinstall with the official installer if you
-  want signed self-upgrades, or keep managing the binary with your package
-  manager/source checkout.

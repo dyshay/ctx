@@ -46,7 +46,6 @@ shipped.
 ## Operations
 
 - Core setup/import/search are local filesystem operations.
-- Official installer-managed binaries can use signed release metadata for
-  `ctx upgrade` and managed background auto-upgrade checks.
-- Unmanaged installs do not self-upgrade.
+- ctx makes no network requests and does not check for or install updates. New
+  versions are installed out of band by re-running the install script.
 - No provider beyond the support matrix should be described as supported.

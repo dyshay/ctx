@@ -69,8 +69,7 @@ is known.
 
 ## Command Read/Write Behavior
 
-This table describes core command effects. It excludes the optional first-party
-analytics marker described under network behavior.
+This table describes core command effects.
 
 | Command | Reads | Writes |
 | --- | --- | --- |
@@ -83,7 +82,6 @@ analytics marker described under network behavior.
 | `ctx search` | native provider transcript files, path metadata, enabled auto history-source plugin stdout, and SQLite index | SQLite index for newly discovered native provider or plugin history |
 | `ctx sql` | existing SQLite index only | none |
 | `ctx docs` | embedded documentation in the binary | selected topic `--out` path for `ctx docs show --out` or selected `--out` directory for `ctx docs man --out` |
-| `ctx upgrade` | signed release metadata and installed binary/sidecar metadata | installed binary for manual upgrade, install sidecar, `upgrade-state.json`, `upgrade.lock`, and `logs/upgrade.log` |
 | `ctx doctor` | SQLite index and data root metadata | none |
 
 Setup, import, and search do not require source repository writes, model APIs,
@@ -95,19 +93,15 @@ API keys, or remote accounts.
 `config.toml` under the configured data root when `CTX_DATA_ROOT` or
 `--data-root` points elsewhere. Existing config files are left in place.
 
-The day-1 generated config is:
+The day-1 generated config is a placeholder with no options:
 
 ```toml
-[upgrade]
-auto = "apply"
-channel = "stable"
-interval_hours = 24
+# ctx configuration
+# ctx runs fully locally: no network access, no telemetry, no options.
 ```
 
-`upgrade.auto = "apply"` only takes effect for official installer-managed
-binaries with a valid install sidecar. Unmanaged installs do not self-upgrade.
-Set `auto = "off"` or use `ctx upgrade disable` to disable background
-auto-upgrade for the configured data root.
+ctx has no configurable behavior and makes no network requests, so `config.toml`
+exists only as a stable, documented path. Existing files are never overwritten.
 
 ## Index Lifecycle
 
@@ -234,54 +228,16 @@ Recommended handling:
 
 ## Network Behavior
 
-Core indexing work uses local filesystem and SQLite operations. The tools that
-originally produced provider transcripts may have used the network according to
-their own configuration; ctx indexing those transcripts does not repeat that
-behavior.
+ctx makes no network requests. All work — setup, import, search, show, and
+SQL — uses local filesystem and SQLite operations only. There is no telemetry,
+no analytics, no usage reporting, no install or device identifier, and no
+self-updater or background auto-upgrade. ctx never opens a socket.
 
-Official installer-managed binaries can contact the signed release metadata
-endpoint for `ctx upgrade` and for background auto-upgrade checks after
-successful normal commands. These checks are skipped for JSON commands, MCP,
-`ctx docs`, `ctx sql`, `ctx upgrade`, CI, unmanaged installs, and process-level
-opt-outs such as `CTX_UPGRADE_OFF=1` or `CTX_DISABLE_AUTO_UPGRADE=1`. Upgrade
-metadata checks do not send provider transcript text, search queries, result
-snippets, source paths, repository names, or command output.
+The tools that originally produced provider transcripts may have used the
+network according to their own configuration; ctx indexing those transcripts
+does not repeat that behavior.
 
-First-party analytics are default-on and may create `install.json` plus a
-separate device identity file in OS user state, then send coarse product
-metadata. They do not send session text, prompts, transcripts, search queries,
-result snippets, source paths, repository or branch names, native session IDs,
-command text, command output, usernames, hostnames, raw IP addresses, or
-hardware-derived machine fingerprints.
-
-Analytics may include:
-
-- generated random install and device identifiers that are hashed server-side;
-- ctx version, OS, architecture, command name, success state, and duration
-  bucket;
-- JSON-output and option booleans such as whether a search used filters;
-- bucketed counts such as indexed sessions, import totals, result counts, and
-  validation finding counts;
-- bucketed search query length and term count, but not query content;
-- provider identifiers such as `codex` or `claude` when selected as filters;
-- coarse Cloudflare-derived geography such as country, region, colo, ASN, and
-  AS organization.
-
-The install identifier lives in `install.json` under the configured ctx data
-root and represents that local index. The device identifier is a random UUID
-created only when analytics are enabled and an event is sent; it lives outside
-the ctx data root in OS user state, such as `$XDG_STATE_HOME/ctx/device.json` or
-`~/.local/state/ctx/device.json` on Linux.
-
-`ctx sql` and MCP do not send first-party analytics events.
-
-To disable analytics, add:
-
-```toml
-[analytics]
-enabled = false
-```
-
-Equivalent environment opt-outs are `CTX_ANALYTICS_OFF=1`,
-`CTX_DISABLE_ANALYTICS=1`, or `CTX_ANALYTICS_ENABLED=false`. Use an opt-out when
-a strict local-only no-network mode is required.
+New versions are installed out of band — for example by re-running the install
+script, which downloads a signed-by-checksum binary from GitHub Releases. That
+download is the only network step in the ctx lifecycle, and it is performed by
+the installer, not by the `ctx` binary itself.
