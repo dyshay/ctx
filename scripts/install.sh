@@ -17,7 +17,7 @@ installs it. By default it installs the latest release.
 
 Options:
   --version TAG    Release tag to install (e.g. v0.1.0). Defaults to the latest.
-  --platform PLATFORM  linux-x64, macos-arm64, macos-x64, or freebsd-x64.
+  --platform PLATFORM  linux-x64, macos-arm64, or macos-x64.
                        Defaults to the current host when it can be detected.
   --bin-dir DIR    Install directory. Defaults to $HOME/.local/bin.
   --man-dir DIR    Man page directory. Defaults to $HOME/.local/share/man/man1.
@@ -53,9 +53,6 @@ detect_platform() {
       ;;
     Darwin:x86_64|Darwin:amd64)
       printf 'macos-x64'
-      ;;
-    FreeBSD:x86_64|FreeBSD:amd64)
-      printf 'freebsd-x64'
       ;;
     *)
       return 1
@@ -127,7 +124,7 @@ if [[ -z "${platform}" ]]; then
 fi
 
 case "${platform}" in
-  linux-x64|macos-arm64|macos-x64|freebsd-x64) ;;
+  linux-x64|macos-arm64|macos-x64) ;;
   *) fail "unsupported platform: ${platform}" ;;
 esac
 
