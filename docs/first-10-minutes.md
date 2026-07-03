@@ -12,7 +12,7 @@ ctx status
 If ctx is not installed:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.sh | bash
 ```
 
 The Unix installer requires `curl` and verifies the downloaded binary against

@@ -158,10 +158,10 @@ download_file "${base_url}/${asset}" "${download_path}"
 # Checksum verification: the release ships a matching <asset>.sha256 file.
 checksum_path="${tmp_dir}/${asset}.sha256"
 if download_file "${base_url}/${asset}.sha256" "${checksum_path}" 2>/dev/null; then
-  expected="$(awk '{ print $1 }' "${checksum_path}")"
-  [[ "${expected}" =~ ^[0-9a-fA-F]{64}$ ]] || fail "published checksum for ${asset} is not a SHA-256 digest"
-  actual="$(sha256_file "${download_path}")"
-  if [[ "${actual,,}" != "${expected,,}" ]]; then
+  expected="$(awk '{ print $1 }' "${checksum_path}" | tr 'A-F' 'a-f')"
+  [[ "${expected}" =~ ^[0-9a-f]{64}$ ]] || fail "published checksum for ${asset} is not a SHA-256 digest"
+  actual="$(sha256_file "${download_path}" | tr 'A-F' 'a-f')"
+  if [ "${actual}" != "${expected}" ]; then
     fail "checksum mismatch for ${asset}: expected ${expected}, got ${actual}"
   fi
   printf 'verified %s sha256=%s\n' "${asset}" "${actual}"

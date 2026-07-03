@@ -6,7 +6,7 @@ it repeats work.
 ## 1. Install The CLI
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.sh | bash
 ```
 
 The Unix installer requires `curl` and verifies the binary downloaded from this
@@ -15,7 +15,7 @@ its published checksum. On Windows, use
 `irm https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.ps1 | iex`.
 
 The install script installs `ctx` and runs `ctx setup` so discovered local
-history is indexed before it exits. Use `sh -s -- --no-setup` on Unix, or set
+history is indexed before it exits. Use `bash -s -- --no-setup` on Unix, or set
 `CTX_INSTALL_NO_SETUP=1` on Windows, for install-only CI or packaging flows.
 
 When working from source, use `cargo build -p ctx` or

@@ -14,7 +14,7 @@ ctx indexes those logs into SQLite on your machine, then gives current and futur
 ## Install and set up ctx
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/dyshay/ctx/main/scripts/install.sh | bash
 ```
 
 This downloads the latest signed-by-checksum binary from this repository's
@@ -78,19 +78,14 @@ ctx does not send your prompts, transcripts, or indexed history to a cloud servi
 The installed binary also includes local docs and man-page generation:
 
 ```bash
-ctx docs search "upgrade"
+ctx docs search "file path"
 ctx docs show cli-reference
 ctx docs man --print ctx
 ```
 
-Official installer-managed binaries support signed self-upgrades:
-
-```bash
-ctx upgrade status
-ctx upgrade check
-```
-
-Source builds and package-manager installs remain unmanaged and do not self-upgrade.
+ctx runs fully locally and never contacts the network. New versions are
+installed out of band by re-running the install script above, which fetches a
+checksum-verified binary from [GitHub Releases](https://github.com/dyshay/ctx/releases).
 
 For the full pipeline, see [How ctx works](https://ctx.rs/concepts/how-it-works). For a quick first run, see [Quickstart](https://ctx.rs/first-search).
 
